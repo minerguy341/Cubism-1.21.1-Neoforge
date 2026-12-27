@@ -1,21 +1,17 @@
 package dev.cubism.client.mixin.render;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.cubism.client.CubeFlight;
+import dev.cubism.client.SeamClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.world.entity.LivingEntity;
 import org.joml.Quaternionf;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import java.util.Map;
-import java.util.WeakHashMap;
 
 /**
  * Near an edge the model of the local player stands in its view frame (see {@code AvatarRendererMixin}), and the mount
@@ -24,28 +20,22 @@ import java.util.WeakHashMap;
  */
 @Mixin(LivingEntityRenderer.class)
 public abstract class LivingEntityRendererMixin {
-	/** The view frame of each render state that shows the mount of the local player near an edge. Render thread only. */
-	@Unique
-	private static final Map<LivingEntityRenderState, Quaternionf> MOUNT = new WeakHashMap<>();
-
-	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V", at = @At("TAIL"))
-	private void cubism$mountInViewFrame(LivingEntity entity, LivingEntityRenderState state, float partialTicks, CallbackInfo ci) {
+	@WrapOperation(
+		method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;setupRotations(Lnet/minecraft/world/entity/LivingEntity;Lcom/mojang/blaze3d/vertex/PoseStack;FFFF)V")
+	)
+	private void cubism$turnMount(
+		LivingEntityRenderer<?, ?> renderer, LivingEntity entity, PoseStack poseStack, float bob, float bodyRot, float partialTicks, float scale,
+		Operation<Void> original
+	) {
 		LocalPlayer player = Minecraft.getInstance().player;
-		Quaternionf frame = player != null && player.getVehicle() == entity ? CubeFlight.viewFrame(player, partialTicks) : null;
-		if (frame == null || CubeFlight.isIdentity(frame)) {
-			MOUNT.remove(state);
-			return;
+		// The screen of a horse draws it upright.
+		Quaternionf frame = SeamClient.drawsLevel && player != null && player.getVehicle() == entity ? CubeFlight.viewFrame(player, partialTicks) : null;
+		if (frame != null && !CubeFlight.isIdentity(frame)) {
+			poseStack.mulPose(frame);
+			// The yaw of the body is taken in the frame, so that the mount faces the way its rider faces.
+			bodyRot = CubeFlight.anglesIn(frame, bodyRot, 0.0F)[0];
 		}
-		MOUNT.put(state, frame);
-		// The yaw of the body is taken in the frame, so that the mount faces the way its rider faces.
-		state.bodyRot = CubeFlight.anglesIn(frame, state.bodyRot, 0.0F)[0];
-	}
-
-	@Inject(method = "setupRotations", at = @At("HEAD"))
-	private void cubism$turnMount(LivingEntityRenderState state, PoseStack poseStack, float bodyRot, float entityScale, CallbackInfo ci) {
-		Quaternionf frame = MOUNT.get(state);
-		if (frame != null) {
-			poseStack.rotateAround(frame, 0.0F, 0.0F, 0.0F);
-		}
+		original.call(renderer, entity, poseStack, bob, bodyRot, partialTicks, scale);
 	}
 }

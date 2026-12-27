@@ -34,6 +34,9 @@ public final class ClientDriver {
 	/** With {@code -Dcubism.clienttest.join=host:port}: the client joins that server and only walks over the edge there. */
 	private static final String JOIN = System.getProperty("cubism.clienttest.join");
 
+	/** With {@code -Dcubism.clienttest.edges=true}: only the scenes of {@link EdgeDriver}, without the screens and the walk. */
+	private static final boolean EDGES = Boolean.getBoolean("cubism.clienttest.edges");
+
 	private static boolean screens;
 	private static boolean created;
 	private static int loadingTicks;
@@ -71,7 +74,7 @@ public final class ClientDriver {
 			if (minecraft.screen instanceof TitleScreen || minecraft.screen instanceof AccessibilityOnboardingScreen) {
 				screens = true;
 			}
-			if (screens && ScreenDriver.tick(minecraft)) {
+			if (screens && (EDGES || ScreenDriver.tick(minecraft))) {
 				created = true;
 				createWorld(minecraft);
 			}
@@ -81,6 +84,10 @@ public final class ClientDriver {
 			if (minecraft.screen instanceof net.minecraft.client.gui.screens.LevelLoadingScreen && ++loadingTicks % 60 == 40 && loadingTicks < 600) {
 				shot(minecraft, "0_loading_" + loadingTicks);
 			}
+			return;
+		}
+		if (EDGES) {
+			EdgeDriver.tick(minecraft);
 			return;
 		}
 		SeamLayout layout = SeamLayout.of(minecraft.level);
@@ -383,12 +390,12 @@ public final class ClientDriver {
 		LOGGER.info("CLIENT built, the wall reads {}", level.getBlockState(new net.minecraft.core.BlockPos(328, 180, 0)));
 	}
 
-	private static void shot(Minecraft minecraft, String name) {
+	static void shot(Minecraft minecraft, String name) {
 		Screenshot.grab(minecraft.gameDirectory, name + ".png", minecraft.getMainRenderTarget(), message -> {});
 	}
 
 	/** Commands take cube coordinates. The driver counts in the storage of the up and east faces, so it turns each position. */
-	private static void command(Minecraft minecraft, String command) {
+	static void command(Minecraft minecraft, String command) {
 		SeamLayout layout = SeamLayout.of(minecraft.level);
 		if (layout != null && (command.startsWith("tp @s ") || command.startsWith("fill "))) {
 			boolean block = command.startsWith("fill ");

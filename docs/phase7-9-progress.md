@@ -48,7 +48,12 @@ warning in play, a moving border, the Nether, and the drawing with Fabulous grap
 ## Phase 8: rendering
 
 `TurnedFaces` and `ClientChunkCacheMixin` are new code for the 1.21.1 renderer, not a port of `SeamRenderer`. The faces
-next to the camera are drawn turned, with their entities and block entities.
+next to the camera are drawn turned, with their entities and block entities. Near the core the opposite face is drawn
+too, and from space every face that the planet does not hide.
+
+Blocks along an edge are built against the blocks and the light of the next face (`RenderSectionRegionMixin`). A change
+marks the sections across the seam too (`SectionsAcross`). The outline and the cracks of a block, name tags and shadows
+show across an edge, and a mount near an edge turns with its rider.
 
 `CubeSky`, `CubeClouds`, `PlanetView`, `FaceLightmaps`, `CubeWeather` and `CubeShade` are ports of the upstream classes to
 1.21.1 shaders and buffers. The light of all faces lies in one stacked lightmap, which `shaders/include/light.glsl` reads.
@@ -59,10 +64,15 @@ whose code is that of upstream.
 
 Known limits of the turned faces:
 
-- Sections are built on the render thread, at most 4 ms a tick, so a large view fills in over some seconds.
-- Translucent blocks are sorted once, when the section is built.
+- Sections are built on the render thread, about 4 ms a frame, the nearest first. A large view fills in over some seconds,
+  and the ground seen from space over more.
+- As in upstream, blocks in space are not drawn from a face.
 - Every chunk of a cube world that the server sends stays in one client map.
 - Frame rate was not measured.
+
+The client test took screenshots of water, ice, glass, the outline, the cracks, a name tag and a horse at an edge, and of the
+ground from space. Not tested: the opposite face near the core, tripwire on another face, a reload of the resources, and
+the drawing with Fabulous graphics.
 
 ## Phase 9: content
 
@@ -104,6 +114,13 @@ To walk on a running server instead, with a player named `Dev` that is an operat
 
 ```bash
 ./gradlew :neoforge:runClientTest -Pjoin=127.0.0.1:25565
+```
+
+`-Pedges` runs only the scenes of `EdgeDriver`: water, ice and glass over an edge, the outline and the cracks of blocks of
+the next face, a name tag, a walk over the edge, a horse at it, and the ground from space.
+
+```bash
+./gradlew :neoforge:runClientTest -Pedges
 ```
 
 `runGameTestServer` starts from a new world in `neoforge/run-gametest`. With the world of the last run, the redstone tests

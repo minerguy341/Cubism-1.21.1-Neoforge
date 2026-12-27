@@ -405,23 +405,23 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `common/src/client/java/dev/cubism/client/mixin/render/BlockModelLighterMixin.java` | C | ported | Hook ModelBlockRenderer AO and flat paths; check NeoForge light pipeline. |
 | `common/src/client/java/dev/cubism/client/mixin/render/CompileTaskMixin.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
 | `common/src/client/java/dev/cubism/client/mixin/render/EntityHitboxDebugRendererMixin.java` | C | ported | Not needed: `EntityRenderDispatcher` draws the hitbox with the turned entity. |
-| `common/src/client/java/dev/cubism/client/mixin/render/EntityRenderDispatcherMixin.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
+| `common/src/client/java/dev/cubism/client/mixin/render/EntityRenderDispatcherMixin.java` | C | ported | Shadows take the same distance as name tags. The trace of `DebugTrace` is left out. |
 | `common/src/client/java/dev/cubism/client/mixin/render/EntityRendererMixin.java` | C | ported | Move state extraction logic into the render call. |
 | `common/src/client/java/dev/cubism/client/mixin/render/FeatureRenderDispatcherMixin.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
 | `common/src/client/java/dev/cubism/client/mixin/render/GlCommandEncoderMixin.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
 | `common/src/client/java/dev/cubism/client/mixin/render/GlobalSettingsUniformMixin.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
 | `common/src/client/java/dev/cubism/client/mixin/render/ItemPickupParticleMixin.java` | C | ported | Hook ItemPickupParticle.render. |
 | `common/src/client/java/dev/cubism/client/mixin/render/LevelExtractorAccessor.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
-| `common/src/client/java/dev/cubism/client/mixin/render/LevelExtractorMixin.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
-| `common/src/client/java/dev/cubism/client/mixin/render/LevelRendererMixin.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
-| `common/src/client/java/dev/cubism/client/mixin/render/LivingEntityRendererMixin.java` | C | partial | See `TurnedFaces` for entities of other faces. |
+| `common/src/client/java/dev/cubism/client/mixin/render/LevelExtractorMixin.java` | C | partial | The marks across the seam are in `neoforge` `LevelRendererMixin`, the crack distance in `LevelRendererMixin`, the rest in `TurnedFaces`. |
+| `common/src/client/java/dev/cubism/client/mixin/render/LevelRendererMixin.java` | C | partial | The outline and the cracks of a block across a seam. The rest is in `TurnedFaces` and `CubeClouds`. |
+| `common/src/client/java/dev/cubism/client/mixin/render/LivingEntityRendererMixin.java` | C | ported | Hooks the call of `setupRotations` in `LivingEntityRenderer.render`. |
 | `common/src/client/java/dev/cubism/client/mixin/render/ParticleEngineMixin.java` | C | ported | Re-find in ParticleEngine.render and tick. |
 | `common/src/client/java/dev/cubism/client/mixin/render/ParticleGroupAccessor.java` | C | dropped | No particle groups in 1.21.1. |
 | `common/src/client/java/dev/cubism/client/mixin/render/ParticleMixin.java` | C | ported | Hook Particle light color lookup. |
 | `common/src/client/java/dev/cubism/client/mixin/render/RenderSectionAccessor.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
 | `common/src/client/java/dev/cubism/client/mixin/render/RenderSectionMixin.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
-| `common/src/client/java/dev/cubism/client/mixin/render/RenderSectionRegionMixin.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
-| `common/src/client/java/dev/cubism/client/mixin/render/SectionCompilerMixin.java` | C | ported | Re-find in SectionCompiler.compile. |
+| `common/src/client/java/dev/cubism/client/mixin/render/RenderSectionRegionMixin.java` | C | ported | Hooks `RenderChunkRegion`. |
+| `common/src/client/java/dev/cubism/client/mixin/render/SectionCompilerMixin.java` | C | ported | Hooks the overload of NeoForge. |
 | `common/src/client/java/dev/cubism/client/mixin/render/TranslucencyPointOfViewMixin.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
 | `common/src/client/java/dev/cubism/client/mixin/render/BufferBuilderMixin.java` | A | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
 
@@ -785,7 +785,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `common/src/main/java/dev/cubism/mixin/worldgen/MaterialSystemMixin.java` | C | ported | Cosmetic: tapers hoodoos and icebergs at the wedge wall. Blocks outside the wedge are already cleared. |
 | `common/src/main/java/dev/cubism/mixin/worldgen/MonsterRoomFeatureMixin.java` | C | ported |  |
 | `common/src/main/java/dev/cubism/mixin/worldgen/MultiNoiseBiomeSourceMixin.java` | C | ported |  |
-| `common/src/main/java/dev/cubism/mixin/worldgen/NoiseBasedChunkGeneratorMixin.java` | C | partial | Terrain and surface parts that the backport needs so far. |
+| `common/src/main/java/dev/cubism/mixin/worldgen/NoiseBasedChunkGeneratorMixin.java` | C | partial | Terrain and surface parts that the backport needs so far, and the ground past an edge for structures. |
 | `common/src/main/java/dev/cubism/mixin/worldgen/NoiseBasedCountPlacementMixin.java` | C | ported |  |
 | `common/src/main/java/dev/cubism/mixin/worldgen/NoiseThresholdCountPlacementMixin.java` | C | ported |  |
 | `common/src/main/java/dev/cubism/mixin/worldgen/RandomStateMixin.java` | C | ported | Replaces the router once. |

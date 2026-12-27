@@ -41,6 +41,8 @@ neoForge {
 			if (providers.gradleProperty('join').present) {
 				systemProperty 'cubism.clienttest.join', providers.gradleProperty('join').get()
 			}
+			// -Pedges shows only the scenes of EdgeDriver.
+			systemProperty 'cubism.clienttest.edges', providers.gradleProperty('edges').present.toString()
 			programArguments.addAll('--width', '1280', '--height', '720')
 		}
 		// Generates a whole cube on a dedicated server in run-verify and checks it, see WorldVerifier.

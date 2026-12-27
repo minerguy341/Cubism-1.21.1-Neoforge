@@ -295,3 +295,11 @@ dev/cubism/mixin/worldgen/ChunkGeneratorBiomesMixin.java
 dev/cubism/mixin/worldgen/MaterialSystemMixin.java
 dev/cubism/mixin/worldgen/RegionFileStorageMixin.java
 dev/cubism/mixin/worldgen/StretchedAnchorMixin.java
+# Phase 8: blocks, outlines, name tags and mounts at the edges
+dev/cubism/seam/SectionsAcross.java
+dev/cubism/client/mixin/render/EntityRenderDispatcherMixin.java
+dev/cubism/client/mixin/render/LevelRendererMixin.java
+dev/cubism/client/mixin/render/LivingEntityRendererMixin.java
+dev/cubism/client/mixin/render/RenderSectionRegionMixin.java
+dev/cubism/neoforge/clientmixin/RenderSectionMixin.java
+dev/cubism/neoforge/clienttest/EdgeDriver.java

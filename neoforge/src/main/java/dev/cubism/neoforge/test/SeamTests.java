@@ -330,6 +330,29 @@ public final class SeamTests {
 		});
 	}
 
+	/** A structure that reaches past an edge asks for the ground there, which is the ground of the next face. */
+	@GameTest(template = "empty")
+	public static void structureGroundPastTheEdge(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		SeamLayout layout = SeamLayout.of(level);
+		var generator = level.getChunkSource().getGenerator();
+		var random = level.getChunkSource().randomState();
+		for (int face = 0; face < SeamLayout.FACES.length; face++) {
+			for (int past : new int[] {4, 24, 40}) {
+				for (int along = -96; along <= 96; along += 64) {
+					int x = layout.offsetX(face) + layout.radius + past;
+					var fold = layout.foldOfColumn(x, along);
+					helper.assertTrue(fold != null && layout.faceIndexAt(fold.x(x, along)) != face, "the column past the edge is on no other face");
+					int ground = generator.getFirstFreeHeight(x, along, Heightmap.Types.WORLD_SURFACE_WG, level, random);
+					int real = generator.getFirstFreeHeight(fold.x(x, along), fold.z(x, along), Heightmap.Types.WORLD_SURFACE_WG, level, random);
+					helper.assertTrue(ground == real && ground > level.getMinBuildHeight(), "ground " + past + " past the edge of "
+						+ SeamLayout.FACES[face] + " at " + along + " is " + ground + ", the next face has " + real);
+				}
+			}
+		}
+		helper.succeed();
+	}
+
 	/** A floor on the up face that ends at the edge, and a wall under it that is the ground of the east face. */
 	private static void corner(Edge e) {
 		for (int k = -1; k <= 1; k++) {
