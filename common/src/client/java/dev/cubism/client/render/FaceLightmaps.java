@@ -2,6 +2,7 @@ package dev.cubism.client.render;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
+import dev.cubism.client.CubeFlight;
 import dev.cubism.client.SeamClient;
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.time.CubeTime;
@@ -15,6 +16,7 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.opengl.GL11;
@@ -76,9 +78,46 @@ public final class FaceLightmaps {
 			}
 		}
 		draw.run();
-		copy(pixels, rows, 0);
+		if (!blendCamera(layout, rows)) {
+			copy(pixels, rows, 0);
+		}
 		texture.upload();
 		ready = true;
+		return true;
+	}
+
+	/**
+	 * Fills the rows of the camera as light.glsl lights the terrain under it. The local time near an edge is no blend of
+	 * the light of the two faces: at dusk the light falls fast, and the held arm was dark over ground that was still
+	 * bright. Returns false where the camera is in no face region, as in space.
+	 */
+	private static boolean blendCamera(SeamLayout layout, NativeImage rows) {
+		Entity body = Minecraft.getInstance().getCameraEntity();
+		if (body == null) {
+			return false;
+		}
+		Vec3 focus = CubeFlight.timeFocus(body, 1.0F);
+		if (!layout.inRegion(Mth.floor(focus.x), Mth.floor(focus.z))) {
+			return false;
+		}
+		int face = layout.faceIndexAt(Mth.floor(focus.x));
+		double x = focus.x - layout.offsetX(face), y = focus.y - layout.centerY, z = focus.z;
+		int xSide = x >= 0 ? 0 : 1, zSide = z >= 0 ? 0 : 1;
+		float wx = weight(layout, face, xSide, y - Math.abs(x)) / (2.0F * WEIGHT_STEPS);
+		float wz = weight(layout, face, 2 + zSide, y - Math.abs(z)) / (2.0F * WEIGHT_STEPS);
+		float own = 1.0F - Math.max(wx, wz), sum = own + wx + wz;
+		int ownRow = slot(face, 0) * SIZE, xRow = slot(face, 1 + xSide) * SIZE, zRow = slot(face, 3 + zSide) * SIZE;
+		for (int v = 0; v < SIZE; v++) {
+			for (int u = 0; u < SIZE; u++) {
+				int a = rows.getPixelRGBA(u, ownRow + v), b = rows.getPixelRGBA(u, xRow + v), c = rows.getPixelRGBA(u, zRow + v);
+				int color = 0xFF000000;
+				for (int shift = 0; shift < 24; shift += 8) {
+					float channel = (a >> shift & 0xFF) * own + (b >> shift & 0xFF) * wx + (c >> shift & 0xFF) * wz;
+					color |= Math.round(channel / sum) << shift;
+				}
+				rows.setPixelRGBA(u, v, color);
+			}
+		}
 		return true;
 	}
 
